@@ -12,7 +12,10 @@ internal sealed class BacklightAnimator : IDisposable
     public const int MinBrightness = 20;
     public const int MaxBrightness = 191;
     public const int BrightnessStepSize = 8;
-    public const int FrameDelayMs = 30; // ~33 fps target pacing; keeps <= 3 zone updates/frame at 30-40 fps
+    public const int FrameDelayMs = 40; // ~25 fps target pacing (reduces ACPI/WMI CPU overhead)
+    public const int MinInterFrameSleepMs = 10; // Always sleep at least 10 ms between frames
+    public const int ColorChangeThreshold = 2; // Skip zone writes when R/G/B delta is < 2
+    public const int PreviewUpdateIntervalMs = 150; // Throttle UI preview updates (~6.6 fps)
     public const double MinCycleDurationSeconds = 3.0;
     public const double MaxCycleDurationSeconds = 30.0;
     public const double DefaultCycleDurationSeconds = 12.0;
@@ -180,6 +183,7 @@ internal sealed class BacklightAnimator : IDisposable
 
         (byte R, byte G, byte B)? lastRgb = null;
         byte? lastBrightness = null;
+        long lastPreviewTicks = 0;
 
         try
         {
@@ -195,7 +199,12 @@ internal sealed class BacklightAnimator : IDisposable
                 var (r, g, b) = InterpolateHueColor(phase);
                 byte bri = ComputeBreathingBrightness(phase);
 
-                if (lastRgb is null || lastRgb.Value.R != r || lastRgb.Value.G != g || lastRgb.Value.B != b)
+                bool colorChanged = lastRgb is null
+                    || Math.Abs(lastRgb.Value.R - r) >= ColorChangeThreshold
+                    || Math.Abs(lastRgb.Value.G - g) >= ColorChangeThreshold
+                    || Math.Abs(lastRgb.Value.B - b) >= ColorChangeThreshold;
+
+                if (colorChanged)
                 {
                     _hardware.ApplyZoneColor(r, g, b);
                     lastRgb = (r, g, b);
@@ -207,18 +216,16 @@ internal sealed class BacklightAnimator : IDisposable
                     lastBrightness = bri;
                 }
 
-                FrameApplied?.Invoke(new BacklightState(r, g, b, bri));
+                double sincePreviewMs = (frameStartTicks - lastPreviewTicks) * 1000.0 / Stopwatch.Frequency;
+                if (sincePreviewMs >= PreviewUpdateIntervalMs)
+                {
+                    lastPreviewTicks = frameStartTicks;
+                    FrameApplied?.Invoke(new BacklightState(r, g, b, bri));
+                }
 
                 double frameElapsedMs = (stopwatch.ElapsedTicks - frameStartTicks) * 1000.0 / Stopwatch.Frequency;
-                int remainingMs = FrameDelayMs - (int)Math.Round(frameElapsedMs);
-                if (remainingMs > 1)
-                {
-                    await Task.Delay(remainingMs, ct).ConfigureAwait(false);
-                }
-                else
-                {
-                    await Task.Yield();
-                }
+                int remainingMs = Math.Max(MinInterFrameSleepMs, FrameDelayMs - (int)Math.Round(frameElapsedMs));
+                await Task.Delay(remainingMs, ct).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)

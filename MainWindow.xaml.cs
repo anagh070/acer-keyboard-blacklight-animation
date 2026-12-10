@@ -30,6 +30,7 @@ public partial class MainWindow : Window
 
     private readonly HardwareBacklightClient _hardware = new();
     private readonly object _manualQueueLock = new();
+    private readonly SolidColorBrush _previewBrush = new(Color.FromRgb(63, 127, 127));
 
     private BacklightAnimator? _animator;
     private PersistedSettings _settings = new();
@@ -45,6 +46,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LiveColorPreview.Background = _previewBrush;
         BuildPresetSwatches();
         Loaded += MainWindow_Loaded;
     }
@@ -379,7 +381,13 @@ public partial class MainWindow : Window
         {
             return;
         }
-        Dispatcher.BeginInvoke(() => UpdateLivePreview(state));
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (WindowState != WindowState.Minimized)
+            {
+                UpdateLivePreview(state);
+            }
+        });
     }
 
     private void Animator_EffectFaulted(Exception ex)
@@ -402,7 +410,7 @@ public partial class MainWindow : Window
 
     private void UpdateLivePreview(BacklightState state)
     {
-        LiveColorPreview.Background = new SolidColorBrush(state.ToWpfColor());
+        _previewBrush.Color = state.ToWpfColor();
         PreviewHexText.Text = $"#{state.R:X2}{state.G:X2}{state.B:X2}";
         PreviewBriText.Text = $"Bri {state.Brightness}";
     }
