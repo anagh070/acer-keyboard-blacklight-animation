@@ -51,3 +51,5 @@ Unofficial tool, not made by or affiliated with Acer or Clevo. It sends direct c
 ## License
 
 MIT. See [LICENSE](LICENSE) for details.
+
+## Version 1 had high cpu overload, thats optimized in version 1.1
