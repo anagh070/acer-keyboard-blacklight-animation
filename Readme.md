@@ -12,29 +12,30 @@ I searched for years for a way to control this, without success. So I reverse-en
 
 ## Requirements
 
-- **Windows 10 or 11** (x64)
-- **Acer Control Center** or **Clevo Control Center** installed, so `InsydeDCHU.dll` is available (see setup note)
+- **Windows 10 (Build 19041+) or Windows 11** (x64; Mica backdrop enabled on Windows 11 22H2+)
+- **Acer Control Center** or **Clevo Control Center** installed with `CCDCHUService` running, so `InsydeDCHU.dll` is found automatically (see setup note)
 - Tested on the **Acer AL15G-52** (`KBType = 6`, `RGB15Color`)
 
 No Administrator rights are needed. The app makes no changes to Control Center, drivers, or system files.
 
-## Download and Run
+## Build and Run
 
-1. Go to the [Releases](../../releases) page and download the latest `.exe`.
-2. Copy `InsydeDCHU.dll` from your Control Center installation into the same folder as the `.exe` (see setup note).
-3. Run the app and flip the **Breathing Effect** switch.
+1. Run `build.bat` (Visual Studio Build Tools MSVC x64, statically linked `/MT`) to build both apps:
+   - `KeyboardBacklightNative_v2.exe` (Classic Win32 UI, lowest RAM)
+   - `KeyboardBacklightNative_d2d.exe` (Modern Direct2D UI)
+2. Or download either `.exe` from the [Releases](../../releases) page.
+3. Run your preferred `.exe`, pick an effect, and click **Start Effect**.
 
 ## Features
 
-- **Breathing effect toggle:** Smoothly cycles the keyboard's three zones through the hue loop (Red → Yellow → Green → Cyan → Blue → Magenta → Red) while brightness breathes between 20 and 191.
-- **Cycle speed slider:** 3 to 30 seconds per cycle (default 12 seconds), adjustable live.
-- **Manual color and brightness:** 15 preset colors, R/G/B sliders, a fine brightness slider, and quick brightness buttons. These take over whenever the effect is off.
-- **Safe restore:** Your last saved color and brightness come back when you turn the effect off, close the app, or if a hardware command fails.
-- **Remembers your settings:** Toggle state and speed are saved in `%LocalAppData%\AcerAL15G52Backlight\settings.json`.
+- **14 single-zone effects:** Static, Breathing, Spectrum Cycling, Smooth Blink, Custom Blink, Sequence, Sunrise, Lightning (Warm, Cold, Purple, Green), Sparkle Fade, Police (Red/Blue), Random Color, Ambient (Screen), Audio Reactive, and Ambient + Audio.
+- **Ambient & Audio controls:** Saturation Boost, Beat Sensitivity, Beat Release, and Minimum Brightness sliders.
+- **Manual color and brightness:** 8 preset colors, a full color picker, and a fine brightness slider (0–191).
+- **Reset & Safe restore:** **Reset to Default** resets only the selected effect's settings; clicking **Stop Effect**, **Restore Saved**, or closing the app restores your original saved color and brightness from `ReadAppSettings(page=2)`.
 
 ## Setup: InsydeDCHU.dll
 
-This repository does not include `InsydeDCHU.dll`, because it belongs to Acer/Clevo. Copy it from your own Control Center installation into the app's folder. If the app can't find it, it will show an error on startup.
+This repository does not include `InsydeDCHU.dll`, because it belongs to Acer/Clevo. The app locates it automatically from your installed Control Center or system directory. If the service or DLL is missing, it shows an error on startup and sends no hardware commands.
 
 ## Keywords
 
