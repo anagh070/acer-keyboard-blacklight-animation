@@ -54,3 +54,4 @@ Unofficial tool, not made by or affiliated with Acer or Clevo. It sends direct c
 MIT. See [LICENSE](LICENSE) for details.
 
 ## Version 1 had high cpu overload, thats optimized in version 1.1
+## furter optimization and feature addition in version 1.2, two new releases one included classic look and modern look, classic has lower resources allocation modern looks better.
