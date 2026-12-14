@@ -6,8 +6,9 @@ Download it, run it, and turn the effect on or off with one switch. No installat
 
 I searched for years for a way to control this, without success. So I reverse-engineered Control Center, studied the DLLs that handle the keyboard lights and brightness, and built this app with the help of AI. It works the way I needed it to.
 
+<img width="774" height="577" alt="image" src="https://github.com/user-attachments/assets/9fad53c4-8c6b-4502-9360-4f2c2ec5c2e3" />
+<img width="384" height="339" alt="image" src="https://github.com/user-attachments/assets/9445c668-03fe-49bc-bf36-6abf8a1a9782" />
 
-<img width="627" height="798" alt="image" src="https://github.com/user-attachments/assets/ac97236b-183c-454d-9c79-327b0ace9eab" />
 
 
 ## Requirements
